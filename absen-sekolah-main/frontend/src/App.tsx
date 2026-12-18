@@ -37,6 +37,7 @@ import {
 } from './services/auth';
 import type { AuthUser } from './services/auth';
 import { getAuthToken } from './services/api';
+import InstallPrompt from './components/InstallPrompt';
 
 const STATUS_ITEMS: Array<{
   label: StatusType;
@@ -650,6 +651,7 @@ export default function App() {
           <div>{toast}</div>
         </div>
       )}
+      <InstallPrompt />
     </div>
   );
 }

@@ -10,6 +10,13 @@ if (!root) {
   throw new Error('Elemen #root tidak ditemukan di index.html');
 }
 
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch((error: unknown) => {
+      console.error('Gagal mendaftarkan service worker PWA.', error);
+    });
+  });
+}
 
 createRoot(root).render(
   <StrictMode>

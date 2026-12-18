@@ -64,6 +64,7 @@ body {
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .side {
@@ -622,35 +623,140 @@ td {
   box-shadow: 0 10px 30px rgba(0,0,0,.3);
 }
 
+.pwa-install {
+  position: fixed;
+  z-index: 50;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+}
+
+.pwa-install-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(13, 22, 38, .24);
+}
+
+.pwa-install-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pwa-install-dismiss {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 22px;
+  box-shadow: var(--shadow);
+}
+
+.pwa-install-button span {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.pwa-install-help {
+  position: relative;
+  display: grid;
+  max-width: min(320px, calc(100vw - 32px));
+  gap: 6px;
+  padding: 16px 40px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--shadow);
+}
+
+.pwa-install-help span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.pwa-install-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--fg);
+  font-size: 20px;
+}
+
 @media (max-width: 860px) {
   .app {
     grid-template-columns: 1fr;
   }
 
   .side {
-    position: static;
+    position: sticky;
+    z-index: 20;
+    top: 0;
     height: auto;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px 20px;
-    padding: 14px 16px;
+    gap: 10px 16px;
+    padding: 10px max(14px, env(safe-area-inset-right, 0px)) 10px
+      max(14px, env(safe-area-inset-left, 0px));
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .brand h1 {
+    font-size: 18px;
   }
 
   .nav {
     order: 3;
-    width: 100%;
+    flex: 1 1 100%;
     flex-direction: row;
     overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .nav::-webkit-scrollbar {
+    display: none;
   }
 
   .nav button {
     width: auto;
+    min-height: 40px;
     white-space: nowrap;
+    padding: 8px 12px;
   }
 
   .side-foot {
-    display: none;
+    display: block;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .side-foot button {
+    width: auto;
+    min-height: 40px;
+    padding: 8px 10px;
+    white-space: nowrap;
   }
 
   .hero {
@@ -659,6 +765,11 @@ td {
 
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .main {
+    padding-top: 16px;
+    padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -669,5 +780,57 @@ td {
 
   .actions .btn {
     width: 100%;
+  }
+
+  .panel {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .brand small {
+    display: none;
+  }
+
+  .top-actions {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .top-actions .user {
+    max-width: 150px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .top-actions .btn {
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+
+  .filters {
+    max-width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .filters button {
+    flex: none;
+    padding-inline: 12px;
+  }
+
+  .login-page {
+    min-height: calc(100dvh - 124px);
+    padding: 12px 0;
+  }
+
+  .login-panel {
+    padding: 20px;
+  }
+
+  .pwa-install {
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
   }
 }
