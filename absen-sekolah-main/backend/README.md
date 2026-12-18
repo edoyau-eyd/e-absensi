@@ -55,6 +55,9 @@ $ npm run start:local
 Docker Compose, waits for the database health check to pass, applies pending
 migrations, and starts the API. For later runs, `start:local` can be used
 directly. The `npm_run_startdev.bat` helper runs the same workflow on Windows.
+The `start:dev` and `start:debug` scripts regenerate Prisma Client from the
+current schema before starting Nest watch mode. To regenerate it manually, run
+`npm run db:generate` from `backend`.
 The API reads `DATABASE_URL` from `backend/.env`. Keep `.env` private; only the
 placeholder file is committed. In production, provide `DATABASE_URL` through
 the hosting platform's environment settings.
