@@ -63,7 +63,7 @@ interface DashboardProps {
   onToggleTheme: () => void;
   onLogin: () => void;
   onLogout: () => void;
-  onOpenModal: (type: 'scan' | 'manual') => void;
+  onOpenModal: (type: 'scan' | 'camera' | 'manual') => void;
 }
 
 function Dashboard({
@@ -172,6 +172,14 @@ function Dashboard({
               disabled={!user}
             >
               Scan ID Siswa (USB)
+            </button>
+            <button
+              className="btn btn-ghost"
+              type="button"
+              onClick={() => onOpenModal('camera')}
+              disabled={!user}
+            >
+              Scan QR Kamera
             </button>
             <button
               className="btn btn-ghost"
@@ -314,7 +322,9 @@ export default function App() {
   const [studentCount, setStudentCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const [modalType, setModalType] = useState<'scan' | 'manual' | null>(null);
+  const [modalType, setModalType] = useState<
+    'scan' | 'camera' | 'manual' | null
+  >(null);
   const [toast, setToast] = useState('');
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {

@@ -11,11 +11,11 @@ open offline after its first successful visit. Attendance, login, and other API
 data still require a network connection; API responses and credentials are
 never cached.
 
-For attendance, choose **Scan ID Siswa** and tap **Buka kamera untuk scan QR**
-to scan using the phone's rear camera. The QR code must contain only the
-student's 10-digit NISN. Camera scanning requires HTTPS and a browser that
-supports the built-in Barcode Detection API; keyboard barcode scanners remain
-supported as before.
+For attendance, choose **Scan QR Kamera** on the dashboard to open the phone's
+rear camera directly. **Scan ID Siswa (USB)** remains available for keyboard
+barcode scanners and also offers the camera option. The QR code must contain
+only the student's 10-digit NISN. Camera scanning requires HTTPS and a browser
+that supports the built-in Barcode Detection API.
 
 ```bash
 npm install

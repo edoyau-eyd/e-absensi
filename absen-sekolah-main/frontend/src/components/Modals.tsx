@@ -11,7 +11,7 @@ interface QrDetectorConstructor {
 }
 
 interface Props {
-  type: 'scan' | 'manual' | null;
+  type: 'scan' | 'camera' | 'manual' | null;
   onClose: () => void;
   onSubmit: (nisn: string, status: StatusType) => Promise<void>;
 }
@@ -36,7 +36,7 @@ export default function Modals({ type, onClose, onSubmit }: Props) {
     setMessage('');
     setMessageType('');
     setSaving(false);
-    setCameraOpen(false);
+    setCameraOpen(type === 'camera');
     setCameraError('');
     submitting.current = false;
   }, [type]);
@@ -53,7 +53,7 @@ export default function Modals({ type, onClose, onSubmit }: Props) {
   }, [type, onClose]);
 
   useEffect(() => {
-    if (!cameraOpen || type !== 'scan') return;
+    if (!cameraOpen || (type !== 'scan' && type !== 'camera')) return;
 
     let active = true;
     let stream: MediaStream | undefined;
@@ -233,16 +233,22 @@ export default function Modals({ type, onClose, onSubmit }: Props) {
         autoComplete="off"
       >
         <h3 id="attendance-modal-title">
-          {type === 'scan' ? 'Scan ID Siswa' : 'Absen Manual'}
+          {type === 'scan'
+            ? 'Scan ID Siswa'
+            : type === 'camera'
+              ? 'Scan QR Kamera'
+              : 'Absen Manual'}
         </h3>
 
         <p>
           {type === 'scan'
             ? 'Scan barcode dengan scanner, atau buka kamera ponsel untuk membaca QR berisi NISN 10 angka.'
-            : 'Masukkan NISN siswa dan pilih status kehadirannya.'}
+            : type === 'camera'
+              ? 'Arahkan kamera belakang ke QR yang berisi NISN tepat 10 angka. Absensi akan tersimpan otomatis setelah QR terbaca.'
+              : 'Masukkan NISN siswa dan pilih status kehadirannya.'}
         </p>
 
-        {type === 'scan' && (
+        {(type === 'scan' || type === 'camera') && (
           <div className="qr-scanner">
             {!cameraOpen ? (
               <button
@@ -254,7 +260,7 @@ export default function Modals({ type, onClose, onSubmit }: Props) {
                 }}
                 disabled={saving}
               >
-                Buka kamera untuk scan QR
+                {cameraError ? 'Coba buka kamera lagi' : 'Buka kamera untuk scan QR'}
               </button>
             ) : (
               <>
@@ -281,19 +287,21 @@ export default function Modals({ type, onClose, onSubmit }: Props) {
           </div>
         )}
 
-        <label className="field">
-          NISN
-          <input
-            className="mono"
-            value={nisn}
-            onChange={handleNisnChange}
-            inputMode="numeric"
-            maxLength={10}
-            autoFocus
-            required
-            placeholder="Contoh: 0081123401"
-          />
-        </label>
+        {type !== 'camera' && (
+          <label className="field">
+            NISN
+            <input
+              className="mono"
+              value={nisn}
+              onChange={handleNisnChange}
+              inputMode="numeric"
+              maxLength={10}
+              autoFocus
+              required
+              placeholder="Contoh: 0081123401"
+            />
+          </label>
+        )}
 
         {type === 'manual' && (
           <label className="field">
