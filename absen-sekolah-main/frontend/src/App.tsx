@@ -307,6 +307,7 @@ export default function App() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
@@ -433,6 +434,11 @@ export default function App() {
     navigate('/', { replace: true });
   }
 
+  function navigateFromMenu(path: string) {
+    setMobileMenuOpen(false);
+    navigate(path);
+  }
+
   const adminOnlyPaths = [
     '/impor-siswa',
     '/database-siswa',
@@ -446,7 +452,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <aside className="side">
+      <aside className="side" data-menu-open={mobileMenuOpen}>
         <div className="brand">
           <div className="brand-mark" aria-hidden="true">
             ✓
@@ -457,11 +463,22 @@ export default function App() {
           </div>
         </div>
 
-        <nav className="nav" aria-label="Menu utama">
+        <button
+          className="menu-toggle"
+          type="button"
+          aria-label={mobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="main-navigation"
+          onClick={() => setMobileMenuOpen((open) => !open)}
+        >
+          <span aria-hidden="true">{mobileMenuOpen ? '×' : '☰'}</span>
+        </button>
+
+        <nav className="nav" id="main-navigation" aria-label="Menu utama">
           <button
             type="button"
             aria-current={location.pathname === '/' ? 'page' : undefined}
-            onClick={() => navigate('/')}
+            onClick={() => navigateFromMenu('/')}
           >
             <span aria-hidden="true">▦</span>
             Dashboard
@@ -470,7 +487,7 @@ export default function App() {
           <button
             type="button"
             aria-current={location.pathname.startsWith('/rekap-harian') ? 'page' : undefined}
-            onClick={() => navigate('/rekap-harian')}
+            onClick={() => navigateFromMenu('/rekap-harian')}
             hidden={!user}
           >
             <span aria-hidden="true">▤</span>
@@ -480,7 +497,7 @@ export default function App() {
           <button
             type="button"
             aria-current={location.pathname.startsWith('/rekap-mingguan') ? 'page' : undefined}
-            onClick={() => navigate('/rekap-mingguan')}
+            onClick={() => navigateFromMenu('/rekap-mingguan')}
             hidden={!user}
           >
             <span aria-hidden="true">▤</span>
@@ -490,7 +507,7 @@ export default function App() {
           <button
             type="button"
             aria-current={location.pathname.startsWith('/rekap-bulanan') ? 'page' : undefined}
-            onClick={() => navigate('/rekap-bulanan')}
+            onClick={() => navigateFromMenu('/rekap-bulanan')}
             hidden={!user}
           >
             <span aria-hidden="true">▤</span>
@@ -500,7 +517,7 @@ export default function App() {
           <button
             type="button"
             aria-current={location.pathname === '/impor-siswa' ? 'page' : undefined}
-            onClick={() => navigate('/impor-siswa')}
+            onClick={() => navigateFromMenu('/impor-siswa')}
             hidden={user?.role !== 'ADMIN'}
           >
             <span aria-hidden="true">⇧</span>
@@ -509,7 +526,7 @@ export default function App() {
           <button
          type="button"
          aria-current={location.pathname === '/database-siswa' ? 'page' : undefined}
-         onClick={() => navigate('/database-siswa')}
+         onClick={() => navigateFromMenu('/database-siswa')}
          hidden={user?.role !== 'ADMIN'}
         >
         <span aria-hidden="true">▤</span>
@@ -518,7 +535,7 @@ export default function App() {
         <button
           type="button"
          aria-current={location.pathname === '/pengaturan' ? 'page' : undefined}
-         onClick={() => navigate('/pengaturan')}
+         onClick={() => navigateFromMenu('/pengaturan')}
          hidden={user?.role !== 'ADMIN'}
         >
          <span aria-hidden="true">⚙</span>
@@ -527,7 +544,7 @@ export default function App() {
         <button
           type="button"
           aria-current={location.pathname === '/manajemen-akun' ? 'page' : undefined}
-          onClick={() => navigate('/manajemen-akun')}
+          onClick={() => navigateFromMenu('/manajemen-akun')}
           hidden={user?.role !== 'ADMIN'}
         >
           <span aria-hidden="true">♙</span>
@@ -537,12 +554,15 @@ export default function App() {
 
         <div className="side-foot">
           {user ? (
-            <button type="button" onClick={handleLogout}>
+            <button type="button" onClick={() => {
+              setMobileMenuOpen(false);
+              handleLogout();
+            }}>
               <span aria-hidden="true">↪</span>
               Keluar ({user.role === 'ADMIN' ? 'admin' : 'guru'})
             </button>
           ) : (
-            <button type="button" onClick={() => navigate('/login')}>
+            <button type="button" onClick={() => navigateFromMenu('/login')}>
               <span aria-hidden="true">↪</span>
               Login guru/admin
             </button>
