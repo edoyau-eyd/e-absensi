@@ -1,0 +1,12 @@
+:8080 {
+	@api path /api /api/*
+	handle @api {
+		reverse_proxy 127.0.0.1:3000
+	}
+
+	handle {
+		root * C:/Users/LENOVO/absenku/frontend/dist
+		try_files {path} /index.html
+		file_server
+	}
+}

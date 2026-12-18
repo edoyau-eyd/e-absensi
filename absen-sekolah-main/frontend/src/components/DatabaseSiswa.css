@@ -1,0 +1,38 @@
+.database-student-actions,
+.database-edit-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.database-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(15 23 42 / 55%);
+}
+
+.database-edit-modal {
+  width: min(100%, 560px);
+  max-height: 90vh;
+  overflow: auto;
+}
+
+.database-edit-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.database-edit-form .field {
+  display: grid;
+  gap: 7px;
+}
+
+.database-edit-actions {
+  justify-content: flex-end;
+  margin-top: 8px;
+}

@@ -1,0 +1,233 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  TEACHER
+}
+
+enum SessionType {
+  MORNING
+  LESSON
+}
+
+enum SessionState {
+  OPEN
+  CLOSED
+}
+
+enum AttendanceStatus {
+  HADIR
+  IZIN
+  SAKIT
+  ALPA
+}
+
+model AcademicYear {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique @db.VarChar(20)
+  startsOn  DateTime @db.Date
+  endsOn    DateTime @db.Date
+  createdAt DateTime @default(now())
+
+  semesters Semesters[]
+  classes   SchoolClass[]
+  sessions  AttendanceSession[]
+
+  @@map("academic_years")
+}
+
+model Semesters {
+  id             Int      @id @default(autoincrement())
+  academicYearId Int
+  name           String   @db.VarChar(20)
+  startsOn       DateTime @db.Date
+  endsOn         DateTime @db.Date
+
+  academicYear AcademicYear       @relation(fields: [academicYearId], references: [id], onDelete: Restrict)
+  sessions     AttendanceSession[]
+
+  @@unique([academicYearId, name])
+  @@index([startsOn, endsOn])
+  @@map("semesters")
+}
+
+model SchoolClass {
+  id             Int      @id @default(autoincrement())
+  academicYearId Int
+  name           String   @db.VarChar(30)
+  grade          String   @db.VarChar(10)
+  createdAt      DateTime @default(now())
+
+  academicYear AcademicYear              @relation(fields: [academicYearId], references: [id], onDelete: Restrict)
+  assignments  StudentClassAssignment[]
+  schedules    Schedule[]
+  sessions     AttendanceSession[]
+
+  @@unique([academicYearId, name])
+  @@index([academicYearId, grade])
+  @@map("school_classes")
+}
+
+model Student {
+  id        Int      @id @default(autoincrement())
+  nisn      String   @unique @db.VarChar(10)
+  fullName  String   @db.VarChar(150)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  classAssignments StudentClassAssignment[]
+  attendance       AttendanceRecord[]
+
+  @@index([fullName])
+  @@map("students")
+}
+
+model StudentClassAssignment {
+  id        Int       @id @default(autoincrement())
+  studentId Int
+  classId   Int
+  startsOn  DateTime  @db.Date
+  endsOn    DateTime? @db.Date
+  createdAt DateTime  @default(now())
+
+  student    Student           @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  schoolClass SchoolClass      @relation(fields: [classId], references: [id], onDelete: Restrict)
+  attendance AttendanceRecord[]
+
+  @@index([studentId, startsOn, endsOn])
+  @@index([classId, startsOn, endsOn])
+  @@map("student_class_assignments")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  fullName     String   @db.VarChar(150)
+  email        String   @unique @db.VarChar(254)
+  passwordHash String
+  role         UserRole @default(TEACHER)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  schedules       Schedule[]             @relation("ScheduleTeacher")
+  sessions        AttendanceSession[]    @relation("SessionTeacher")
+  markedRecords   AttendanceRecord[]     @relation("RecordMarker")
+  auditChanges    AttendanceRecordAudit[] @relation("AuditActor")
+
+  @@map("users")
+}
+
+model Subject {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique @db.VarChar(100)
+  createdAt DateTime @default(now())
+
+  schedules Schedule[]
+  sessions  AttendanceSession[]
+
+  @@map("subjects")
+}
+
+model Schedule {
+  id           Int      @id @default(autoincrement())
+  classId      Int
+  subjectId    Int
+  teacherId    Int
+  dayOfWeek    Int
+  periodNumber Int
+  startsAt     DateTime @db.Time(0)
+  endsAt       DateTime @db.Time(0)
+  isActive     Boolean  @default(true)
+
+  schoolClass SchoolClass          @relation(fields: [classId], references: [id], onDelete: Restrict)
+  subject     Subject              @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  teacher     User                 @relation("ScheduleTeacher", fields: [teacherId], references: [id], onDelete: Restrict)
+  sessions    AttendanceSession[]
+
+  @@unique([classId, dayOfWeek, periodNumber])
+  @@index([teacherId, dayOfWeek])
+  @@map("schedules")
+}
+
+model AttendanceSession {
+  id             Int          @id @default(autoincrement())
+  sessionType    SessionType
+  sessionDate    DateTime     @db.Date
+  academicYearId Int
+  semesterId     Int
+  classId        Int?
+  subjectId      Int?
+  teacherId      Int?
+  scheduleId     Int?
+  state          SessionState @default(OPEN)
+  createdAt      DateTime     @default(now())
+
+  academicYear AcademicYear     @relation(fields: [academicYearId], references: [id], onDelete: Restrict)
+  semester     Semesters         @relation(fields: [semesterId], references: [id], onDelete: Restrict)
+  schoolClass  SchoolClass?      @relation(fields: [classId], references: [id], onDelete: Restrict)
+  subject      Subject?          @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  teacher      User?             @relation("SessionTeacher", fields: [teacherId], references: [id], onDelete: Restrict)
+  schedule     Schedule?         @relation(fields: [scheduleId], references: [id], onDelete: Restrict)
+  records      AttendanceRecord[]
+
+  @@index([sessionDate, sessionType])
+  @@index([semesterId, sessionDate])
+  @@index([classId, sessionDate])
+  @@map("attendance_sessions")
+}
+
+model AttendanceRecord {
+  id                 Int              @id @default(autoincrement())
+  sessionId          Int
+  studentId          Int
+  classAssignmentId  Int?
+  status             AttendanceStatus
+  recordedAt         DateTime         @default(now())
+  arrivalAt          DateTime?
+  markedById         Int?
+  note               String?
+
+  session         AttendanceSession       @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  student         Student                  @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  classAssignment StudentClassAssignment?  @relation(fields: [classAssignmentId], references: [id], onDelete: Restrict)
+  markedBy        User?                    @relation("RecordMarker", fields: [markedById], references: [id], onDelete: SetNull)
+  auditHistory    AttendanceRecordAudit[]
+
+  // Seorang siswa maksimal punya satu catatan dalam satu sesi.
+  @@unique([sessionId, studentId])
+  @@index([studentId, recordedAt])
+  @@index([sessionId, status])
+  @@map("attendance_records")
+}
+
+model AttendanceRecordAudit {
+  id                 Int              @id @default(autoincrement())
+  attendanceRecordId Int
+  oldStatus          AttendanceStatus?
+  newStatus          AttendanceStatus
+  changedById        Int?
+  reason             String
+  changedAt          DateTime         @default(now())
+
+  attendanceRecord AttendanceRecord @relation(fields: [attendanceRecordId], references: [id], onDelete: Restrict)
+  changedBy        User?            @relation("AuditActor", fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([attendanceRecordId, changedAt])
+  @@map("attendance_record_audit")
+}
+model SchoolHoliday {
+  id        Int      @id @default(autoincrement())
+  date      DateTime @unique @db.Date
+  name      String   @db.VarChar(150)
+  createdAt DateTime @default(now())
+
+  @@map("school_holidays")
+}

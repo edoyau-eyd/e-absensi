@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: e-absensi-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: e_absensi
+      POSTGRES_USER: eabsensi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - e_absensi_data:/var/lib/postgresql/data
+
+volumes:
+  e_absensi_data:

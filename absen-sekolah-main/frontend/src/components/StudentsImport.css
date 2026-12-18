@@ -1,0 +1,103 @@
+.students-import {
+  display: grid;
+  gap: 20px;
+}
+
+.students-import-heading {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.students-file-field {
+  display: grid;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.students-file-field input {
+  width: 100%;
+  max-width: 520px;
+  padding: 12px;
+  border: 1px dashed var(--border, #cbd5e1);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  color: inherit;
+}
+
+.students-import-help {
+  margin: 12px 0 0;
+  color: var(--muted, #64748b);
+  font-size: 0.9rem;
+}
+
+.students-import-help code {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--surface-muted, #f1f5f9);
+}
+
+.students-manual-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-items: end;
+  gap: 14px;
+}
+
+.students-manual-form .field {
+  display: grid;
+  gap: 7px;
+}
+
+.students-manual-form input,
+.students-manual-form select {
+  min-width: 0;
+}
+
+.students-import-message {
+  padding: 14px 16px;
+  border-radius: 10px;
+}
+
+.students-import-error {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.students-import-success {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.students-import .table-scroll {
+  overflow-x: auto;
+}
+
+.students-import table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.students-import th,
+.students-import td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border, #e2e8f0);
+}
+
+.students-import th {
+  white-space: nowrap;
+}
+
+.students-import td {
+  vertical-align: middle;
+}
+
+@media (max-width: 640px) {
+  .students-import-heading {
+    align-items: flex-start;
+  }
+
+  .students-import-heading > button {
+    width: 100%;
+  }
+}
