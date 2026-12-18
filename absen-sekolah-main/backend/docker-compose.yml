@@ -11,6 +11,12 @@ services:
       - "5432:5432"
     volumes:
       - e_absensi_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eabsensi -d e_absensi"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
 
 volumes:
   e_absensi_data:

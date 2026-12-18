@@ -39,20 +39,22 @@ local password, and use that same password in `DATABASE_URL` and
 32 characters.
 
 ```bash
-# Start PostgreSQL from the backend directory
-$ docker compose up -d postgres
-
-# Install dependencies and apply database migrations
+# Install dependencies
 $ npm install
-$ npx prisma migrate deploy
 
-# Create the first admin interactively (password input is hidden)
+# First-time setup: start PostgreSQL, apply migrations, then create an admin
+$ npm run db:up
+$ npm run db:migrate
 $ npm run create-admin
 
-# Start the API
-$ npm run start:dev
+# Start the API (also starts PostgreSQL and applies pending migrations)
+$ npm run start:local
 ```
 
+`start:local` requires Docker Desktop to be running. It starts PostgreSQL with
+Docker Compose, waits for the database health check to pass, applies pending
+migrations, and starts the API. For later runs, `start:local` can be used
+directly. The `npm_run_startdev.bat` helper runs the same workflow on Windows.
 The API reads `DATABASE_URL` from `backend/.env`. Keep `.env` private; only the
 placeholder file is committed. In production, provide `DATABASE_URL` through
 the hosting platform's environment settings.
