@@ -11,6 +11,6 @@ import { UsersService } from './users.service.js';
   imports: [PrismaModule],
   controllers: [AuthController, UsersController],
   providers: [AuthService, AuthGuard, RolesGuard, UsersService],
-  exports: [AuthGuard, RolesGuard],
+  exports: [AuthService, AuthGuard, RolesGuard],
 })
 export class AuthModule {}
