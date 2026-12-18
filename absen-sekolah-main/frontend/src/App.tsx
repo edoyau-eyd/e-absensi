@@ -38,6 +38,7 @@ import {
 import type { AuthUser } from './services/auth';
 import { getAuthToken } from './services/api';
 import InstallPrompt from './components/InstallPrompt';
+import BackupSettingsPage from './components/BackupSettingsPage';
 
 const STATUS_ITEMS: Array<{
   label: StatusType;
@@ -454,6 +455,7 @@ export default function App() {
     '/database-siswa',
     '/pengaturan',
     '/manajemen-akun',
+    '/backup',
   ];
   const requiresLogin = location.pathname !== '/' && location.pathname !== '/login';
   const deniedForGuest = !user && requiresLogin;
@@ -560,6 +562,15 @@ export default function App() {
           <span aria-hidden="true">♙</span>
           Manajemen Akun
         </button>
+        <button
+          type="button"
+          aria-current={location.pathname === '/backup' ? 'page' : undefined}
+          onClick={() => navigateFromMenu('/backup')}
+          hidden={user?.role !== 'ADMIN'}
+        >
+          <span aria-hidden="true">▣</span>
+          Backup Otomatis
+        </button>
         </nav>
 
         <div className="side-foot">
@@ -630,6 +641,7 @@ export default function App() {
           <Route path="/database-siswa" element={<DatabaseSiswa />} />
           <Route path="/pengaturan" element={<SettingsPage />} />
           <Route path="/manajemen-akun" element={<AccountManagement />} />
+          <Route path="/backup" element={<BackupSettingsPage />} />
           <Route
             path="/rekap-harian/kelas"
             element={<DailyClassRecap />}

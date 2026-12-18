@@ -1,0 +1,133 @@
+.backup-settings {
+  display: grid;
+  gap: 20px;
+}
+
+.backup-drive-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.backup-drive-status h3,
+.backup-drive-status p {
+  margin: 0;
+}
+
+.backup-drive-status p {
+  margin-top: 5px;
+  color: var(--muted);
+}
+
+.backup-status-dot {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--warn);
+  box-shadow: 0 0 0 5px var(--warn-soft);
+}
+
+.backup-status-dot.is-ready {
+  background: var(--ok);
+  box-shadow: 0 0 0 5px var(--ok-soft);
+}
+
+.backup-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  align-items: end;
+  gap: 16px;
+}
+
+.backup-form .field {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+}
+
+.backup-form .field input,
+.backup-form .field select {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.backup-toggle {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 12px;
+  grid-column: 1 / -1;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.backup-toggle input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.backup-toggle span {
+  display: grid;
+  gap: 2px;
+}
+
+.backup-toggle small {
+  color: var(--muted);
+}
+
+.backup-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  grid-column: 1 / -1;
+}
+
+.backup-run-status {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.backup-run-status.success {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.backup-run-status.failed {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.backup-run-status.running {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.backup-run-error {
+  display: block;
+  max-width: 420px;
+  margin-top: 5px;
+  color: var(--bad);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .backup-settings > .topbar > .btn {
+    width: 100%;
+  }
+
+  .backup-form-actions .btn {
+    width: 100%;
+  }
+}

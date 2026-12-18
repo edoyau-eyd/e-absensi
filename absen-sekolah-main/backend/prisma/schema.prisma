@@ -29,6 +29,46 @@ enum AttendanceStatus {
   ALPA
 }
 
+enum BackupRunStatus {
+  RUNNING
+  SUCCESS
+  FAILED
+}
+
+enum BackupFrequency {
+  DAILY
+  WEEKLY
+}
+
+model BackupSettings {
+  id              Int             @id @default(1)
+  enabled         Boolean         @default(false)
+  frequency       BackupFrequency @default(DAILY)
+  dayOfWeek       Int             @default(1)
+  hour            Int             @default(2)
+  minute          Int             @default(0)
+  retentionDays   Int             @default(30)
+  driveFolderId   String?
+  lastScheduledAt DateTime?
+  updatedAt       DateTime        @updatedAt
+
+  @@map("backup_settings")
+}
+
+model BackupRun {
+  id          Int             @id @default(autoincrement())
+  status      BackupRunStatus
+  startedAt   DateTime        @default(now())
+  completedAt DateTime?
+  fileName    String?
+  driveFileId String?
+  sizeBytes   BigInt?
+  error       String?
+
+  @@index([startedAt])
+  @@map("backup_runs")
+}
+
 model AcademicYear {
   id        Int      @id @default(autoincrement())
   name      String   @unique @db.VarChar(20)

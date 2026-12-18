@@ -59,6 +59,57 @@ The API reads `DATABASE_URL` from `backend/.env`. Keep `.env` private; only the
 placeholder file is committed. In production, provide `DATABASE_URL` through
 the hosting platform's environment settings.
 
+## Google Drive backups
+
+The admin-only **Backup Otomatis** page stores a daily or weekly schedule and
+backup history in PostgreSQL. The backend runs `pg_dump`, encrypts its custom
+format output with AES-256-GCM, then streams the encrypted file to a folder it
+creates in Google Drive. Expired backup files are deleted according to the
+configured retention period. The scheduler uses WITA (`Asia/Makassar`) and
+requires the backend process to remain running.
+
+1. In Google Cloud Console, create or select a project, enable the Google Drive
+   API, and configure an OAuth consent screen.
+2. Create an OAuth client with redirect URI
+   `http://localhost:53682/oauth2callback`. Put its client ID and secret in
+   `GOOGLE_DRIVE_CLIENT_ID` and `GOOGLE_DRIVE_CLIENT_SECRET` in `backend/.env`.
+3. Generate an encryption key and add it to `.env`:
+
+   ```bash
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
+   ```
+
+   Store the result as `BACKUP_ENCRYPTION_KEY` in a secure password manager as
+   well. Losing this key makes existing backups unrecoverable; changing it
+   prevents decrypting backups created with the old key.
+4. From `backend`, run `npm run backup:google-auth` and approve access in the
+   opened URL (or copy the URL into a browser). Save the printed refresh token
+   as `GOOGLE_DRIVE_REFRESH_TOKEN`. Never commit or share the client secret,
+   refresh token, encryption key, or `.env`.
+5. Install PostgreSQL client tools on the backend host so `pg_dump` is on
+   `PATH`. If it is elsewhere, set `PG_DUMP_PATH` to its absolute path. Apply
+   database migrations with `npm run db:migrate`, restart the backend, then
+   sign into the app as an admin and configure the schedule.
+
+Do not leave an external OAuth consent screen in **Testing** for production:
+Google may expire refresh tokens for testing projects after seven days. The
+consent-screen publishing/verification requirements depend on the Google
+account and deployment.
+
+To restore a downloaded encrypted backup, use the same encryption key and
+decrypt it first:
+
+```bash
+npm run backup:decrypt -- /path/to/e-absensi-backup.dump.enc /path/to/database.dump
+PG_RESTORE_DATABASE_URL="$(node --env-file=.env -e "const url = new URL(process.env.DATABASE_URL); url.searchParams.delete('schema'); process.stdout.write(url.href)")"
+pg_restore --no-owner --no-acl --dbname="$PG_RESTORE_DATABASE_URL" /path/to/database.dump
+```
+
+Run those commands from `backend`. The Prisma-only `schema` query parameter is
+removed for `pg_restore`, which uses libpq connection strings. Test restores
+against a separate database before replacing production data. The decryption
+command refuses to overwrite an existing output file.
+
 ## Compile and run the project
 
 ```bash

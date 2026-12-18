@@ -18,6 +18,8 @@
     "db:up": "docker compose up -d --wait postgres",
     "db:migrate": "node --env-file=.env ./node_modules/prisma/build/index.js migrate deploy",
     "create-admin": "node --env-file=.env scripts/create-admin.mjs",
+    "backup:google-auth": "node --env-file=.env scripts/google-drive-auth.mjs",
+    "backup:decrypt": "node --env-file=.env scripts/decrypt-backup.mjs",
     "lint": "oxlint --type-aware src/ test/",
     "test": "vitest run",
     "test:watch": "vitest",
